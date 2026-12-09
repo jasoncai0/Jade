@@ -1,0 +1,32 @@
+{
+  "caseId": "java-cli-csv-stats",
+  "defaultGoalAligned": true,
+  "steps": [
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c2_w1",
+          "name": "write_file",
+          "arguments": "{\"path\": \"src/CsvStats.java\", \"content\": \"import java.nio.file.Files;\\nimport java.nio.file.Path;\\nimport java.util.List;\\nimport java.util.Locale;\\nimport java.util.Map;\\nimport java.util.TreeMap;\\n\\npublic class CsvStats {\\n    public static void main(String[] args) throws Exception {\\n        if (args.length < 1) {\\n            throw new IllegalArgumentException(\\\"CSV file path required\\\");\\n        }\\n        List<String> lines = Files.readAllLines(Path.of(args[0]));\\n        Map<String, double[]> stats = new TreeMap<>();\\n        boolean headerSkipped = false;\\n        for (String raw : lines) {\\n            String line = raw == null ? \\\"\\\" : raw.trim();\\n            if (line.isEmpty() || line.startsWith(\\\"#\\\")) {\\n                continue;\\n            }\\n            if (!headerSkipped && line.toLowerCase(Locale.ROOT).startsWith(\\\"category,\\\")) {\\n                headerSkipped = true;\\n                continue;\\n            }\\n            String[] parts = line.split(\\\",\\\", -1);\\n            if (parts.length < 2) {\\n                continue;\\n            }\\n            String category = parts[0].trim();\\n            double amount = Double.parseDouble(parts[1].trim());\\n            double[] slot = stats.computeIfAbsent(category, k -> new double[2]);\\n            slot[0] += 1.0;\\n            slot[1] += amount;\\n        }\\n        for (Map.Entry<String, double[]> e : stats.entrySet()) {\\n            System.out.printf(Locale.ROOT, \\\"%s:%d:%.2f%n\\\",\\n                    e.getKey(), (long) e.getValue()[0], e.getValue()[1]);\\n        }\\n    }\\n}\\n\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "content": "Created `src/CsvStats.java` supporting comments, headers, and sorted category totals.",
+      "finishReason": "stop",
+      "usage": {
+        "promptTokens": 210,
+        "completionTokens": 60,
+        "totalTokens": 270
+      }
+    }
+  ]
+}

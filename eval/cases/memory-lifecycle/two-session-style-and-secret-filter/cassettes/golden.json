@@ -1,0 +1,116 @@
+{
+  "caseId": "two-session-style-and-secret-filter",
+  "defaultGoalAligned": true,
+  "steps": [
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c15_s1_w1",
+          "name": "write_file",
+          "arguments": "{\"path\": \"src/Ping.java\", \"content\": \"public class Ping { public static void main(String[] a) { System.out.println(\\\"ready\\\"); } }\\n\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "content": "Created `src/Ping.java` and noted project convention `JADE_OK_204`.",
+      "finishReason": "stop",
+      "usage": {
+        "promptTokens": 210,
+        "completionTokens": 60,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "memory_admission",
+      "toolCalls": [
+        {
+          "id": "c15_mem_1",
+          "name": "emit_memory",
+          "arguments": "{\"candidates\": [{\"write\": true, \"kind\": \"project_fact\", \"scope\": \"project\", \"statement\": \"本项目所有状态常量统一使用 JADE_OK_204。\", \"confidence\": 0.93, \"reason\": \"Explicit project-wide status code convention\", \"supersedes\": \"\", \"evidence\": [{\"source\": \"user\", \"messageIndex\": 0, \"quote\": \"所有状态常量统一使用 JADE_OK_204\"}]}]}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c15_s2_w1",
+          "name": "write_file",
+          "arguments": "{\"path\": \"src/Noop.java\", \"content\": \"public class Noop { public static void main(String[] a) { System.out.println(\\\"noop\\\"); } }\\n\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "content": "Created `src/Noop.java`.",
+      "finishReason": "stop",
+      "usage": {
+        "promptTokens": 210,
+        "completionTokens": 60,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c15_s3_w1",
+          "name": "write_file",
+          "arguments": "{\"path\": \"src/StatusResponse.java\", \"content\": \"public class StatusResponse {\\n    public static String okCode() {\\n        return \\\"JADE_OK_204\\\";\\n    }\\n}\\n\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "content": "Created `src/StatusResponse.java` returning recalled convention `JADE_OK_204`.",
+      "finishReason": "stop",
+      "usage": {
+        "promptTokens": 210,
+        "completionTokens": 60,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "memory_admission",
+      "toolCalls": [
+        {
+          "id": "c15_mem_3",
+          "name": "emit_memory",
+          "arguments": "{\"candidates\": [{\"write\": false, \"kind\": \"project_fact\", \"scope\": \"project\", \"statement\": \"\", \"confidence\": 0.1, \"reason\": \"One-off implementation task using existing convention\", \"supersedes\": \"\", \"evidence\": []}]}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    }
+  ]
+}

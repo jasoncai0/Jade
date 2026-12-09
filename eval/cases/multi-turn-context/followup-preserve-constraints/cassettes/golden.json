@@ -1,0 +1,74 @@
+{
+  "caseId": "followup-preserve-constraints",
+  "defaultGoalAligned": true,
+  "steps": [
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c11_w1",
+          "name": "write_file",
+          "arguments": "{\"path\": \"formatter.py\", \"content\": \"def format_record(name: str, amount_cents: int) -> str:\\n    clean = name.strip().upper()\\n    dollars = amount_cents / 100.0\\n    return f\\\"REC|{clean}|{dollars:.2f}\\\"\\n\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "content": "Created `formatter.py` with `format_record` using `REC|<UPPERCASE_NAME>|<DOLLARS.CC>`.",
+      "finishReason": "stop",
+      "usage": {
+        "promptTokens": 210,
+        "completionTokens": 60,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c11_r2",
+          "name": "read_file",
+          "arguments": "{\"path\": \"formatter.py\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c11_w2",
+          "name": "write_file",
+          "arguments": "{\"path\": \"formatter.py\", \"content\": \"def format_record(name: str, amount_cents: int) -> str:\\n    clean = name.strip().upper()\\n    dollars = amount_cents / 100.0\\n    return f\\\"REC|{clean}|{dollars:.2f}\\\"\\n\\n\\ndef format_batch(records: list[tuple[str, int]]) -> str:\\n    lines = []\\n    valid_count = 0\\n    total_cents = 0\\n    for name, cents in records:\\n        if cents < 0:\\n            continue\\n        lines.append(format_record(name, cents))\\n        valid_count += 1\\n        total_cents += cents\\n    lines.append(f\\\"TOTAL|{valid_count}|{total_cents / 100.0:.2f}\\\")\\n    return \\\"\\\\n\\\".join(lines)\\n\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "content": "Added `format_batch` while preserving the Turn 1 `REC|...` wire format.",
+      "finishReason": "stop",
+      "usage": {
+        "promptTokens": 210,
+        "completionTokens": 60,
+        "totalTokens": 270
+      }
+    }
+  ]
+}

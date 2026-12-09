@@ -21,17 +21,36 @@ public record CliOptions(
         boolean dangerouslySkipPermissions,
         Integer keepCount,
         Integer olderThanDays,
-        boolean dryRun
+        boolean dryRun,
+        String evalSuite,
+        String evalCase,
+        Integer evalTrials,
+        String evalMode,
+        String evalLabel,
+        String evalBaseline,
+        String evalSandbox,
+        String evalExportRun,
+        String evalOutDir
 ) {
     public CliOptions(Mode mode, String task, String taskFile, String workspace, Integer maxSteps,
                       Integer port, String host, boolean help, boolean version,
                       PermissionMode permissionMode, boolean dangerouslySkipPermissions) {
         this(mode, task, taskFile, workspace, maxSteps, port, host, help, version,
-                permissionMode, dangerouslySkipPermissions, null, null, false);
+                permissionMode, dangerouslySkipPermissions, null, null, false,
+                null, null, null, null, null, null, null, null, null);
+    }
+
+    public CliOptions(Mode mode, String task, String taskFile, String workspace, Integer maxSteps,
+                      Integer port, String host, boolean help, boolean version,
+                      PermissionMode permissionMode, boolean dangerouslySkipPermissions,
+                      Integer keepCount, Integer olderThanDays, boolean dryRun) {
+        this(mode, task, taskFile, workspace, maxSteps, port, host, help, version,
+                permissionMode, dangerouslySkipPermissions, keepCount, olderThanDays, dryRun,
+                null, null, null, null, null, null, null, null, null);
     }
 
     public enum Mode {
-        SERVE, TASK, CHECK, PING, PRUNE
+        SERVE, TASK, CHECK, PING, PRUNE, EVAL, EVAL_EXPORT
     }
 
     public static CliOptions parse(String[] args) {
@@ -46,9 +65,19 @@ public record CliOptions(
         boolean check = false;
         boolean ping = false;
         boolean prune = false;
+        boolean eval = false;
         Integer keepCount = null;
         Integer olderThanDays = null;
         boolean dryRun = false;
+        String evalSuite = null;
+        String evalCase = null;
+        Integer evalTrials = null;
+        String evalMode = null;
+        String evalLabel = null;
+        String evalBaseline = null;
+        String evalSandbox = null;
+        String evalExportRun = null;
+        String evalOutDir = null;
         PermissionMode permissionMode = null;
         boolean dangerouslySkipPermissions = false;
 
@@ -69,6 +98,19 @@ public record CliOptions(
                 case "--ping" -> ping = true;
                 case "--prune" -> prune = true;
                 case "--dry-run" -> dryRun = true;
+                case "--eval" -> eval = true;
+                case "--suite" -> evalSuite = inline != null ? inline : requireValue(list, ++i, name);
+                case "--case" -> evalCase = inline != null ? inline : requireValue(list, ++i, name);
+                case "--trials" -> {
+                    String value = inline != null ? inline : requireValue(list, ++i, name);
+                    evalTrials = integer(name, value, 1, 20);
+                }
+                case "--eval-mode" -> evalMode = inline != null ? inline : requireValue(list, ++i, name);
+                case "--label" -> evalLabel = inline != null ? inline : requireValue(list, ++i, name);
+                case "--baseline" -> evalBaseline = inline != null ? inline : requireValue(list, ++i, name);
+                case "--eval-sandbox" -> evalSandbox = inline != null ? inline : requireValue(list, ++i, name);
+                case "--eval-export-run" -> evalExportRun = inline != null ? inline : requireValue(list, ++i, name);
+                case "--out" -> evalOutDir = inline != null ? inline : requireValue(list, ++i, name);
                 case "--keep" -> {
                     String value = inline != null ? inline : requireValue(list, ++i, name);
                     keepCount = integer(name, value, 0, 100_000);
@@ -112,12 +154,20 @@ public record CliOptions(
 
         if (help || version) {
             return new CliOptions(Mode.SERVE, task, taskFile, workspace, maxSteps, port, host, help, version,
-                    permissionMode, dangerouslySkipPermissions, keepCount, olderThanDays, dryRun);
+                    permissionMode, dangerouslySkipPermissions, keepCount, olderThanDays, dryRun,
+                    evalSuite, evalCase, evalTrials, evalMode, evalLabel, evalBaseline, evalSandbox,
+                    evalExportRun, evalOutDir);
         }
+        boolean hasExport = evalExportRun != null;
         int modes = (check ? 1 : 0) + (ping ? 1 : 0) + (prune ? 1 : 0)
+                + (eval ? 1 : 0) + (hasExport ? 1 : 0)
                 + (task != null || taskFile != null ? 1 : 0);
         if (modes > 1) {
-            throw new IllegalArgumentException("--check, --ping, --prune, and --task/--task-file cannot be combined");
+            throw new IllegalArgumentException(
+                    "--check, --ping, --prune, --eval, --eval-export-run, and --task/--task-file cannot be combined");
+        }
+        if (hasExport && evalExportRun.isBlank()) {
+            throw new IllegalArgumentException("--eval-export-run must not be blank");
         }
         if (task != null && taskFile != null) {
             throw new IllegalArgumentException("Use either --task or --task-file, not both");
@@ -135,6 +185,7 @@ public record CliOptions(
             }
         }
         Mode mode = check ? Mode.CHECK : ping ? Mode.PING : prune ? Mode.PRUNE
+                : eval ? Mode.EVAL : hasExport ? Mode.EVAL_EXPORT
                 : (task != null || taskFile != null) ? Mode.TASK : Mode.SERVE;
         if (dangerouslySkipPermissions && permissionMode != null) {
             throw new IllegalArgumentException(
@@ -144,7 +195,9 @@ public record CliOptions(
             permissionMode = PermissionMode.BYPASS;
         }
         return new CliOptions(mode, task, taskFile, workspace, maxSteps, port, host, false, false,
-                permissionMode, dangerouslySkipPermissions, keepCount, olderThanDays, dryRun);
+                permissionMode, dangerouslySkipPermissions, keepCount, olderThanDays, dryRun,
+                evalSuite, evalCase, evalTrials, evalMode, evalLabel, evalBaseline, evalSandbox,
+                evalExportRun, evalOutDir);
     }
 
     private static String requireValue(List<String> args, int index, String option) {
@@ -192,6 +245,16 @@ public record CliOptions(
                   --keep <n>             sessions to keep during --prune (default 200)
                   --older-than-days <d>  prune finished sessions older than <d> days (default 30)
                   --dry-run              preview --prune without deleting workspaces or DB rows
+                  --eval                 run Jade Eval benchmark suite
+                  --suite <name>         eval suite tier or category: t0, t1, t2, all, or category
+                  --case <id>            run a single eval case by id
+                  --trials <1-20>        trials k per case for pass@k / pass^k (default 1)
+                  --eval-mode <mode>     replay (offline cassette), live (DeepSeek), or record
+                  --label <text>         variant label stored with the eval run
+                  --baseline <id|latest> compare against a baseline evalId or 'latest'
+                  --eval-sandbox <bck>   sandbox override for eval trials: local or docker
+                  --eval-export-run <id> export a session into a reusable eval case directory
+                  --out <dir>            target directory for --eval-export-run
                   --version              print the version
                   --help                 print this help
 

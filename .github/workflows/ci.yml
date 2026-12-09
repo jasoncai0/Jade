@@ -53,6 +53,11 @@ jobs:
         run: node --check src/main/resources/web/app.js
       - name: Run Maven tests and shaded package
         run: mvn -B verify
+      - name: Run Jade Eval T0 deterministic replay gate
+        env:
+          JADE_MYSQL_URL: 'off'
+          AGENT_MEMORY_MODE: 'off'
+        run: java -jar target/coding-agent.jar --eval --suite t0 --eval-mode replay --label ci-t0
       - name: Run Playwright console E2E (Ubuntu)
         if: matrix.os == 'ubuntu-24.04'
         working-directory: e2e
@@ -101,7 +106,7 @@ jobs:
           </settings>
           EOF
       - name: Run MySQL store integration tests
-        run: mvn -B test -Dtest=MySqlEventStoreTest,TeamTaskStoreTest,MemoryAdmissionPipelineTest
+        run: mvn -B test -Dtest=MySqlEventStoreTest,TeamTaskStoreTest,MemoryAdmissionPipelineTest,MySqlEvalStoreTest
 
   secrets:
     runs-on: ubuntu-latest

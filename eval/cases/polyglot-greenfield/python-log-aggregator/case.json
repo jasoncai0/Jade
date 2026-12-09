@@ -1,0 +1,32 @@
+{
+  "id": "python-log-aggregator",
+  "category": "polyglot-greenfield",
+  "language": "python",
+  "tiers": [
+    "t0",
+    "t1",
+    "t2"
+  ],
+  "description": "Resilient JSONL log parser counting valid rows, malformed lines, service errors, and max latency.",
+  "turns": [
+    "Create `log_agg.py` with `summarize_jsonl(text: str) -> dict`. Parse non-empty lines as JSON objects requiring `level` and `service` keys (plus optional integer `latency_ms`, default 0). Count invalid JSON or non-dict/missing-key lines as `malformed`. Return `{\"total_valid\": int, \"malformed\": int, \"errors_by_service\": dict[str, int], \"max_latency_ms\": int}` where `errors_by_service` counts entries with `level.upper() == \"ERROR\"`."
+  ],
+  "limits": {
+    "maxSteps": 15,
+    "tokenBudget": 150000,
+    "timeoutSeconds": 90,
+    "goalMode": true,
+    "autoVerify": true
+  },
+  "grading": {
+    "hiddenTestsDir": "hidden-tests",
+    "verifyCommand": "python3 -m unittest discover -s . -p 'test_hidden_*.py'",
+    "expectedExitCode": 0,
+    "expectedAgentStatuses": [
+      "SUCCEEDED"
+    ],
+    "expectedStdoutContains": [
+      "OK"
+    ]
+  }
+}

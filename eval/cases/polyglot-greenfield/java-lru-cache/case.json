@@ -1,0 +1,32 @@
+{
+  "id": "java-lru-cache",
+  "category": "polyglot-greenfield",
+  "language": "java",
+  "tiers": [
+    "t0",
+    "t1",
+    "t2"
+  ],
+  "description": "Generic LRU cache in Java with capacity validation, get-recency refresh, and eviction.",
+  "turns": [
+    "Create `src/LruCache.java` (default package, no package declaration) implementing `public class LruCache<K, V>` with constructor `public LruCache(int capacity)` (throw `IllegalArgumentException` if `capacity <= 0`), `public V get(K key)`, `public void put(K key, V value)`, and `public int size()`. Both `get` and `put` must refresh recency, evicting the least-recently-used key when capacity is exceeded."
+  ],
+  "limits": {
+    "maxSteps": 15,
+    "tokenBudget": 150000,
+    "timeoutSeconds": 120,
+    "goalMode": true,
+    "autoVerify": true
+  },
+  "grading": {
+    "hiddenTestsDir": "hidden-tests",
+    "verifyCommand": "javac src/LruCache.java HiddenLruCacheTest.java -d . && java -ea HiddenLruCacheTest",
+    "expectedExitCode": 0,
+    "expectedAgentStatuses": [
+      "SUCCEEDED"
+    ],
+    "expectedStdoutContains": [
+      "HIDDEN_LRU_OK"
+    ]
+  }
+}

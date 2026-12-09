@@ -63,6 +63,7 @@
 | 32 | 2026-11-27 | 容器内 JDK 路径 | macOS 宿主机开启 `AGENT_SANDBOX_BACKEND=docker` 时，若按 `java.home` 拼 `/Library/Java/.../bin/javac`，Linux 容器内报不存在 | `Verifier.javaTool()` 无条件取宿主机 `System.getProperty("java.home")` 绝对路径 | `runner.isContainer()` 为真时改走容器 `PATH` 上的 `javac` / `java` | 环境 2.2 |
 | 33 | 2026-11-27 | 降级态记忆作用域 | `AGENT_MEMORY_MODE=off` 或 Mem0 不可达回退 `NoopMemoryService` 时，`/api/memory/pending` 查不到自定义 `AGENT_MEMORY_PROJECT_ID` 下的待审项 | `NoopMemoryService.scope()` 硬编码 `MemorySettings.defaults()`，丢失了 `AppConfig` 中的 `projectId` 与 `workspacesRoot` | `NoopMemoryService` 保留传入的 `MemorySettings` 与 `workspacesRoot`，保证降级态与在线态 `projectId` 一致 | Mem0 11.7 |
 | 34 | 2026-11-27 | 前端 SSE 与 POST 竞态 | Ubuntu CI Playwright 审批卡片点击 Allow once 后，会话实际已完成但顶部状态徽章永久卡在 `running` | 后端在 `POST /permissions` 返回与前端 `await api()` 微任务恢复之间已通过 SSE 推完 `run.finished`（置 `state.terminal=true`），随后 `respondPermission` 无条件执行 `setRunStatus('RUNNING')` 覆盖终态 | `respondPermission` 与 `respondQuestion` 仅在 `!state.terminal` 时回写 `RUNNING`；`loadInitial` 校验 `selectionToken` 防止异步覆盖新建会话页 | 会话 1.2 |
+| 35 | 2026-12-09 | 权限 Broker 竞态 | `Jade Eval` 离线回放首次运行时，`write_file` 已触发自动审批 `ALLOW`，但 Agent 线程实际拿到 `deny (request is no longer pending)` | `PermissionManager` 先发 `permission.request` 事件再进入 `broker.await()`；高速订阅者在 0.5ms 窗口内先调 `broker.resolve()` 将条目从 `pending` map `remove` 掉，导致随后进入的 `await()` 查不到条目而按拒绝返回 | `PermissionBroker.Pending` 增加 `AtomicBoolean resolved` CAS 标记，`resolve()` 仅完成 future 不提前删 key，统一由 `await()` 的 `finally` 与 `cancelAll()` 清理 | 会话 1.2 / 评测 |
 
 ## 发布记录
 

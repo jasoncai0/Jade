@@ -1,0 +1,48 @@
+{
+  "caseId": "js-markdown-toc",
+  "defaultGoalAligned": true,
+  "steps": [
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c6_w1",
+          "name": "write_file",
+          "arguments": "{\"path\": \"slug.js\", \"content\": \"function slugify(text) {\\n  return String(text || '')\\n    .trim()\\n    .toLowerCase()\\n    .replace(/[^a-z0-9\\\\s-]/g, '')\\n    .replace(/\\\\s+/g, '-')\\n    .replace(/-+/g, '-')\\n    .replace(/^-|-$/g, '');\\n}\\n\\nmodule.exports = { slugify };\\n\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c6_w2",
+          "name": "write_file",
+          "arguments": "{\"path\": \"toc.js\", \"content\": \"const { slugify } = require('./slug.js');\\n\\nfunction extractToc(markdown) {\\n  const lines = String(markdown || '').split(/\\\\r?\\\\n/);\\n  const entries = [];\\n  const counts = new Map();\\n  let fence = null;\\n\\n  for (const raw of lines) {\\n    const trimmed = raw.trim();\\n    const fenceMatch = trimmed.match(/^(`{3,}|~{3,})/);\\n    if (fenceMatch) {\\n      const marker = fenceMatch[1][0];\\n      if (!fence) {\\n        fence = marker;\\n      } else if (fence === marker) {\\n        fence = null;\\n      }\\n      continue;\\n    }\\n    if (fence) continue;\\n\\n    const m = raw.match(/^(#{1,3})\\\\s+(.+?)\\\\s*$/);\\n    if (!m) continue;\\n    const level = m[1].length;\\n    const text = m[2].trim();\\n    const base = slugify(text);\\n    const seen = counts.get(base) || 0;\\n    counts.set(base, seen + 1);\\n    const slug = seen === 0 ? base : `${base}-${seen}`;\\n    entries.push({ level, text, slug });\\n  }\\n  return entries;\\n}\\n\\nmodule.exports = { extractToc };\\n\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "content": "Implemented `slug.js` and `toc.js` with fence skipping and slug deduplication.",
+      "finishReason": "stop",
+      "usage": {
+        "promptTokens": 210,
+        "completionTokens": 60,
+        "totalTokens": 270
+      }
+    }
+  ]
+}

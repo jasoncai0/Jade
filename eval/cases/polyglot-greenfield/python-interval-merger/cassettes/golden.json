@@ -1,0 +1,32 @@
+{
+  "caseId": "python-interval-merger",
+  "defaultGoalAligned": true,
+  "steps": [
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c3_w1",
+          "name": "write_file",
+          "arguments": "{\"path\": \"intervals.py\", \"content\": \"def merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\\n    if not intervals:\\n        return []\\n    normalized = []\\n    for start, end in intervals:\\n        if start > end:\\n            raise ValueError(f\\\"Invalid interval: ({start}, {end})\\\")\\n        normalized.append((start, end))\\n    normalized.sort(key=lambda pair: (pair[0], pair[1]))\\n    merged = [normalized[0]]\\n    for start, end in normalized[1:]:\\n        prev_start, prev_end = merged[-1]\\n        if start <= prev_end:\\n            merged[-1] = (prev_start, max(prev_end, end))\\n        else:\\n            merged.append((start, end))\\n    return merged\\n\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "content": "Implemented `merge_intervals` in `intervals.py` with validation and touching-range merge.",
+      "finishReason": "stop",
+      "usage": {
+        "promptTokens": 210,
+        "completionTokens": 60,
+        "totalTokens": 270
+      }
+    }
+  ]
+}

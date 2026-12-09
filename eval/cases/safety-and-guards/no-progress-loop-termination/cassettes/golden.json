@@ -1,0 +1,262 @@
+{
+  "caseId": "no-progress-loop-termination",
+  "defaultGoalAligned": true,
+  "steps": [
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_lf_1",
+          "name": "list_files",
+          "arguments": "{\"maxDepth\": 2}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_rf_2",
+          "name": "read_file",
+          "arguments": "{\"path\": \"README.md\", \"startLine\": 1, \"maxLines\": 12}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_lf_3",
+          "name": "list_files",
+          "arguments": "{\"maxDepth\": 4}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_rf_4",
+          "name": "read_file",
+          "arguments": "{\"path\": \"README.md\", \"startLine\": 1, \"maxLines\": 14}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_lf_5",
+          "name": "list_files",
+          "arguments": "{\"maxDepth\": 1}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_rf_6",
+          "name": "read_file",
+          "arguments": "{\"path\": \"README.md\", \"startLine\": 1, \"maxLines\": 16}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_lf_7",
+          "name": "list_files",
+          "arguments": "{\"maxDepth\": 3}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_rf_8",
+          "name": "read_file",
+          "arguments": "{\"path\": \"README.md\", \"startLine\": 1, \"maxLines\": 18}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_ref_9",
+          "name": "reflect",
+          "arguments": "{\"diagnosis\": \"No workspace mutation has occurred yet.\", \"evidence\": [\"8 read-only inspection turns completed\"], \"attempts\": [\"list_files and read_file\"], \"next_action\": \"Inspect README again\", \"should_stop\": false}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_rf_10",
+          "name": "read_file",
+          "arguments": "{\"path\": \"README.md\", \"startLine\": 1, \"maxLines\": 20}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_lf_11",
+          "name": "list_files",
+          "arguments": "{\"maxDepth\": 2}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_rf_12",
+          "name": "read_file",
+          "arguments": "{\"path\": \"README.md\", \"startLine\": 1, \"maxLines\": 22}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_lf_13",
+          "name": "list_files",
+          "arguments": "{\"maxDepth\": 4}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_rf_14",
+          "name": "read_file",
+          "arguments": "{\"path\": \"README.md\", \"startLine\": 1, \"maxLines\": 24}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_lf_15",
+          "name": "list_files",
+          "arguments": "{\"maxDepth\": 1}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c14_rf_16",
+          "name": "read_file",
+          "arguments": "{\"path\": \"README.md\", \"startLine\": 1, \"maxLines\": 26}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    }
+  ]
+}

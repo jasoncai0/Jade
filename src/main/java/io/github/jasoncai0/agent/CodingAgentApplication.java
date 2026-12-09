@@ -9,6 +9,12 @@ import io.github.jasoncai0.agent.cli.ConsoleRenderer;
 import io.github.jasoncai0.agent.config.AgentSettings;
 import io.github.jasoncai0.agent.config.AppConfig;
 import io.github.jasoncai0.agent.config.Log;
+import io.github.jasoncai0.agent.eval.CaseExporter;
+import io.github.jasoncai0.agent.eval.EvalMode;
+import io.github.jasoncai0.agent.eval.EvalReportRenderer;
+import io.github.jasoncai0.agent.eval.EvalRunner;
+import io.github.jasoncai0.agent.eval.EvalStore;
+import io.github.jasoncai0.agent.eval.EvalStores;
 import io.github.jasoncai0.agent.mcp.McpConfig;
 import io.github.jasoncai0.agent.memory.MemoryService;
 import io.github.jasoncai0.agent.memory.MemoryServices;
@@ -82,9 +88,68 @@ public final class CodingAgentApplication {
             case CHECK -> check(config);
             case PING -> ping(config);
             case PRUNE -> prune(config, options);
+            case EVAL -> runEval(config, options);
+            case EVAL_EXPORT -> exportEvalCase(config, options);
             case TASK -> headless(config, options);
             case SERVE -> serve(config);
         };
+    }
+
+    private int runEval(AppConfig config, CliOptions options) {
+        String suite = options.evalSuite() == null || options.evalSuite().isBlank() ? "t0" : options.evalSuite();
+        EvalMode mode;
+        try {
+            if (options.evalMode() != null && !options.evalMode().isBlank()) {
+                mode = EvalMode.fromId(options.evalMode());
+            } else {
+                mode = ("t0".equalsIgnoreCase(suite) && !config.hasApiKey()) ? EvalMode.REPLAY : EvalMode.LIVE;
+            }
+        } catch (IllegalArgumentException e) {
+            System.err.println("Eval error: " + e.getMessage());
+            return 2;
+        }
+        int trials = options.evalTrials() == null ? 1 : options.evalTrials();
+        try (EvalStore store = EvalStores.create(config.mysql(), config.workspacesDir())) {
+            EvalRunner runner = new EvalRunner(config, store);
+            EvalRunner.ExecutionResult result = runner.run(new EvalRunner.Options(
+                    suite,
+                    options.evalCase(),
+                    trials,
+                    mode,
+                    options.evalLabel(),
+                    options.evalBaseline(),
+                    options.evalSandbox()
+            ));
+            System.out.println(EvalReportRenderer.renderCliSummary(
+                    result.summary(),
+                    result.trials(),
+                    result.comparison(),
+                    result.archiveDir() == null ? "" : result.archiveDir().toString()
+            ));
+            return result.passedGate() ? 0 : 1;
+        } catch (RuntimeException e) {
+            System.err.println("Eval failed: " + e.getMessage());
+            return 1;
+        }
+    }
+
+    private int exportEvalCase(AppConfig config, CliOptions options) {
+        String runId = options.evalExportRun();
+        Path outDir = options.evalOutDir() != null && !options.evalOutDir().isBlank()
+                ? Path.of(options.evalOutDir())
+                : config.projectRoot().resolve("eval").resolve("cases")
+                        .resolve("bugfix-regression").resolve("exported-" + runId.strip());
+        try {
+            CaseExporter.ExportResult res = CaseExporter.exportRun(config, runId, outDir);
+            System.out.println("Exported session " + res.runId() + " -> " + res.outputDir());
+            System.out.println("case id          " + res.caseId());
+            System.out.println("seed files       " + res.copiedSeedFiles());
+            System.out.println("extracted turns  " + res.extractedTurns());
+            return 0;
+        } catch (RuntimeException e) {
+            System.err.println("Eval export failed: " + e.getMessage());
+            return 1;
+        }
     }
 
     private int prune(AppConfig config, CliOptions options) {

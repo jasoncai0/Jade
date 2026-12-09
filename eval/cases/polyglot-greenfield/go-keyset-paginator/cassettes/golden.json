@@ -1,0 +1,48 @@
+{
+  "caseId": "go-keyset-paginator",
+  "defaultGoalAligned": true,
+  "steps": [
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c8_w1",
+          "name": "write_file",
+          "arguments": "{\"path\": \"go.mod\", \"content\": \"module paginator\\n\\ngo 1.22\\n\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c8_w2",
+          "name": "write_file",
+          "arguments": "{\"path\": \"paginator.go\", \"content\": \"package paginator\\n\\nimport \\\"sort\\\"\\n\\ntype Item struct {\\n\\tID    int64\\n\\tScore int\\n}\\n\\nfunc Paginate(items []Item, afterScore *int, afterID *int64, limit int) ([]Item, *int, *int64) {\\n\\tif limit <= 0 || len(items) == 0 {\\n\\t\\treturn []Item{}, nil, nil\\n\\t}\\n\\tsorted := make([]Item, len(items))\\n\\tcopy(sorted, items)\\n\\tsort.Slice(sorted, func(i, j int) bool {\\n\\t\\tif sorted[i].Score != sorted[j].Score {\\n\\t\\t\\treturn sorted[i].Score > sorted[j].Score\\n\\t\\t}\\n\\t\\treturn sorted[i].ID < sorted[j].ID\\n\\t})\\n\\n\\tfiltered := make([]Item, 0, len(sorted))\\n\\tfor _, it := range sorted {\\n\\t\\tif afterScore != nil && afterID != nil {\\n\\t\\t\\tif it.Score > *afterScore {\\n\\t\\t\\t\\tcontinue\\n\\t\\t\\t}\\n\\t\\t\\tif it.Score == *afterScore && it.ID <= *afterID {\\n\\t\\t\\t\\tcontinue\\n\\t\\t\\t}\\n\\t\\t}\\n\\t\\tfiltered = append(filtered, it)\\n\\t}\\n\\n\\tif len(filtered) <= limit {\\n\\t\\treturn filtered, nil, nil\\n\\t}\\n\\tpage := filtered[:limit]\\n\\tlast := page[len(page)-1]\\n\\tns := last.Score\\n\\tni := last.ID\\n\\treturn page, &ns, &ni\\n}\\n\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "content": "Implemented `Paginate` keyset cursor pagination in `paginator.go`.",
+      "finishReason": "stop",
+      "usage": {
+        "promptTokens": 210,
+        "completionTokens": 60,
+        "totalTokens": 270
+      }
+    }
+  ]
+}

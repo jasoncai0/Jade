@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import net from 'node:net';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -228,7 +228,24 @@ test.beforeAll(async () => {
   mockLlm = await startMockDeepSeek();
   const webPort = await freePort();
   tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jade-playwright-'));
+  const workspacesDir = path.join(tempDir, 'workspaces');
   baseUrl = `http://127.0.0.1:${webPort}`;
+
+  // Seed one real deterministic replay eval run so the topbar Evals modal has report data
+  execFileSync('java', [
+    '-jar', jarPath,
+    '--eval', '--case', 'python-interval-merger',
+    '--eval-mode', 'replay', '--label', 'e2e-replay'
+  ], {
+    cwd: repoRoot,
+    env: {
+      ...process.env,
+      AGENT_WORKSPACES_DIR: workspacesDir,
+      JADE_MYSQL_URL: 'off',
+      AGENT_MEMORY_MODE: 'off'
+    },
+    stdio: 'pipe'
+  });
 
   jadeProc = spawn('java', ['-jar', jarPath, '--port', String(webPort), '--host', '127.0.0.1'], {
     cwd: repoRoot,
@@ -236,7 +253,7 @@ test.beforeAll(async () => {
       ...process.env,
       DEEPSEEK_API_KEY: 'sk-test-playwright-dummy',
       DEEPSEEK_BASE_URL: mockLlm.url,
-      AGENT_WORKSPACES_DIR: path.join(tempDir, 'workspaces'),
+      AGENT_WORKSPACES_DIR: workspacesDir,
       JADE_MYSQL_URL: 'off',
       AGENT_MEMORY_MODE: 'off',
       AGENT_PERMISSION_MODE: 'balanced',
@@ -331,6 +348,15 @@ test('renders empty state, drawers/modals, multi-turn Trace folding, Session/Tra
   await expect(memTabs.nth(1)).toContainText('Pending');
   await memTabs.nth(1).click();
   await expect(page.locator('#modalBody')).toContainText('No candidate memories waiting for review');
+  await page.keyboard.press('Escape');
+
+  // Evals modal displays historical Eval Run KPIs, language breakdown, and per-case trial rows
+  await page.click('#evalsBtn');
+  await expect(page.locator('#modalTitle')).toHaveText('Evals');
+  await expect(page.locator('#evalRunSelect')).toBeVisible();
+  await expect(page.locator('#modalBody .eval-kpi-grid')).toContainText('100.0%');
+  await expect(page.locator('#modalBody .eval-trial-table')).toContainText('python-interval-merger');
+  await expect(page.locator('#modalBody .eval-trial-table')).toContainText('PASS');
   await page.keyboard.press('Escape');
 });
 

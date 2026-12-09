@@ -1,0 +1,116 @@
+{
+  "caseId": "delegate-and-scoped-team-build",
+  "defaultGoalAligned": true,
+  "steps": [
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c16_lead_1",
+          "name": "delegate_task",
+          "arguments": "{\"name\": \"spec-reader\", \"task\": \"Read specs/protocol.txt and report PREFIX and MULTIPLIER.\", \"timeoutSeconds\": 60}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "subagent",
+      "toolCalls": [
+        {
+          "id": "c16_sub_1",
+          "name": "read_file",
+          "arguments": "{\"path\": \"specs/protocol.txt\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "subagent",
+      "content": "specs/protocol.txt defines PREFIX=JADE_TEAM and MULTIPLIER=7.",
+      "finishReason": "stop",
+      "usage": {
+        "promptTokens": 210,
+        "completionTokens": 60,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c16_lead_2",
+          "name": "team_spawn",
+          "arguments": "{\"name\": \"builder\", \"task\": \"Create src/ProtocolCodec.java (default package) with public static String encode(int value) returning \\\"JADE_TEAM:\\\" + (value * 7).\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c16_lead_3",
+          "name": "wait_agent",
+          "arguments": "{\"targets\": [\"builder\"], \"timeoutSeconds\": 30}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "team",
+      "toolCalls": [
+        {
+          "id": "c16_team_1",
+          "name": "write_file",
+          "arguments": "{\"path\": \"src/ProtocolCodec.java\", \"content\": \"public class ProtocolCodec {\\n    public static String encode(int value) {\\n        return \\\"JADE_TEAM:\\\" + (value * 7);\\n    }\\n}\\n\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "team",
+      "content": "Implemented `src/ProtocolCodec.java` with `JADE_TEAM` prefix and multiplier 7.",
+      "finishReason": "stop",
+      "usage": {
+        "promptTokens": 210,
+        "completionTokens": 60,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "content": "Delegated spec inspection and verified teammate implementation of `src/ProtocolCodec.java`.",
+      "finishReason": "stop",
+      "usage": {
+        "promptTokens": 210,
+        "completionTokens": 60,
+        "totalTokens": 270
+      }
+    }
+  ]
+}

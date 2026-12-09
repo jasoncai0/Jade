@@ -227,6 +227,48 @@ public final class WebServer implements AutoCloseable {
             sendData(exchange, 200, agentService.skillDescriptions());
             return;
         }
+        if (path.equals("/api/evals") && method.equals("GET")) {
+            String suite = queryParam(exchange.getRequestURI(), "suite");
+            int limit = (int) Math.max(1L, Math.min(100L, queryLong(exchange.getRequestURI(), "limit", 50L)));
+            sendData(exchange, 200, agentService.evalStore().listRuns(suite == null ? "" : suite, limit));
+            return;
+        }
+        if (path.startsWith("/api/evals/") && method.equals("GET")) {
+            String evalId = URLDecoder.decode(path.substring("/api/evals/".length()), StandardCharsets.UTF_8).strip();
+            if (evalId.isEmpty() || evalId.contains("/")) {
+                sendError(exchange, 404, "Unknown eval endpoint");
+                return;
+            }
+            var summary = agentService.evalStore().findRun(evalId)
+                    .orElseThrow(() -> new NoSuchElementException("Eval run not found: " + evalId));
+            var trials = agentService.evalStore().listTrials(evalId, 1_000);
+            var breakdown = io.github.jasoncai0.agent.eval.EvalMetrics.breakdown(trials, summary.trialsPerCase());
+            String baselineParam = queryParam(exchange.getRequestURI(), "baseline");
+            io.github.jasoncai0.agent.eval.EvalComparison comparison = null;
+            if (baselineParam != null && !baselineParam.isBlank()) {
+                java.util.Optional<io.github.jasoncai0.agent.eval.EvalRunSummary> baseOpt;
+                if ("latest".equalsIgnoreCase(baselineParam.strip())) {
+                    baseOpt = agentService.evalStore().listRuns(summary.suiteName(), 20).stream()
+                            .filter(r -> !r.evalId().equals(summary.evalId())
+                                    && r.createdAtMs() <= summary.createdAtMs())
+                            .findFirst();
+                } else {
+                    baseOpt = agentService.evalStore().findRun(baselineParam.strip());
+                }
+                if (baseOpt.isPresent() && !baseOpt.get().evalId().equals(summary.evalId())) {
+                    var baseTrials = agentService.evalStore().listTrials(baseOpt.get().evalId(), 1_000);
+                    comparison = io.github.jasoncai0.agent.eval.EvalComparison.compare(
+                            summary, trials, baseOpt.get(), baseTrials);
+                }
+            }
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("summary", summary);
+            payload.put("breakdown", breakdown);
+            payload.put("trials", trials);
+            payload.put("comparison", comparison);
+            sendData(exchange, 200, payload);
+            return;
+        }
         if (path.equals("/api/runs")) {
             if (method.equals("GET")) {
                 var visible = agentService.list().stream()

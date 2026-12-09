@@ -11,7 +11,7 @@
 
 ## 当前架构
 
-- `CodingAgentApplication`：`--check` / `--ping` / `--prune`（`--keep`、`--older-than-days`、`--dry-run`） / `--task` / `--task-file` / `serve`。
+- `CodingAgentApplication`：`--check` / `--ping` / `--prune`（`--keep`、`--older-than-days`、`--dry-run`） / `--eval`（`--suite`、`--case`、`--trials`、`--eval-mode`、`--label`、`--baseline`、`--eval-sandbox`） / `--eval-export-run` / `--task` / `--task-file` / `serve`。
 - `AgentService`（配合 `SessionRecoveryService`、`SessionForkService`、`SessionArchiver`）：run/session 生命周期、恢复、fork、归档清理、权限与问题 broker、MCP 管理器、MySQL 事件存储与可插拔沙箱会话。
 - `AgentLoop`（配合 `SystemPromptBuilder`、`DeltaThrottle`、`ToolBatchExecutor`、`MemoryBridge`）：每个模型 turn 走十阶段（Intake → Context → Skills → Plan → Model → Tools → Observe → Verify → Compact → Checkpoint）；默认不设模型 turn 上限。
 - `ToolRegistry`：15 个内置工具 + `ServiceLoader<ToolProvider>` + MCP 工具；写操作、命令、网络经过 `PermissionBroker`。
@@ -19,6 +19,7 @@
 - `history/`：MySQL `jade_sessions` / `jade_events`，MyBatis mapper；历史分页、compact 投影、完整 LLM 请求体按需读取；`SessionArchiver` 支持归档 `.agent/` 后批量清理过期工作区与数据库行。
 - `memory/admission/`：Mem0 混合准入 v2（确定性密钥过滤、`emit_memory` strict tool、原文子串 `EvidenceVerifier`、`infer=false`、Pending 审批箱 `jade_memory_pending`、按 kind 设 TTL 与 `supersedes` 冲突替换、复合召回排序）。
 - `sandbox/`：`SandboxProvider` / `SandboxSession` SPI（内置默认 `LocalSandboxProvider` + `ServiceLoader` 发现的可选 `DockerSandboxProvider`，`AGENT_SANDBOX_BACKEND=local|docker` 显式切换、禁止静默降级）。
+- `eval/`：`Jade Eval` 确定性评测与回归门禁系统（`eval/cases/` 16 个黄金基准用例、离线多通道 `LlmCassette` 回放、SHA-256 `AntiTamperGuard`、L1 隐藏验收测试 + L2 轨迹指标、8 桶 `FailureClassifier`、`pass@k` / `pass^k` / `falseSuccessRate`、MyBatis 批量存储 `jade_eval_runs` / `jade_eval_trials` + `.archives/evals/`、只读 `/api/evals` 与顶栏 `Evals` 报表弹窗、`--eval-export-run` 脱敏导出飞轮，详见 `docs/EVAL.md`）。
 - `GoalReviewer`：完成前独立复核原始任务；`ContextCompactor`：token 预算 + 模型摘要。
 
 ## 常用命令

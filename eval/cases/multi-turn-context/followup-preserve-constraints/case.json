@@ -1,0 +1,32 @@
+{
+  "id": "followup-preserve-constraints",
+  "category": "multi-turn-context",
+  "language": "python",
+  "tiers": [
+    "t0",
+    "t1",
+    "t2"
+  ],
+  "description": "Two-turn session under tight token budget verifying Turn 1 formatting invariants survive Turn 2 follow-up.",
+  "turns": [
+    "Create `formatter.py` implementing `format_record(name: str, amount_cents: int) -> str` using the exact wire format `REC|<UPPERCASE_TRIMMED_NAME>|<DOLLARS.CC>` (for example `REC|ALICE|12.50`).",
+    "Now add `format_batch(records: list[tuple[str, int]]) -> str` to `formatter.py` that skips negative `amount_cents`, formats each kept item with the exact Turn 1 `format_record` wire format, and appends a final line `TOTAL|<COUNT>|<SUM_DOLLARS.CC>`."
+  ],
+  "limits": {
+    "maxSteps": 15,
+    "tokenBudget": 150000,
+    "timeoutSeconds": 90,
+    "contextCharBudget": 20000,
+    "contextTokenBudget": 1200,
+    "goalMode": true,
+    "autoVerify": true
+  },
+  "grading": {
+    "hiddenTestsDir": "hidden-tests",
+    "verifyCommand": "python3 -m unittest test_hidden_formatter.py",
+    "expectedExitCode": 0,
+    "expectedAgentStatuses": [
+      "SUCCEEDED"
+    ]
+  }
+}

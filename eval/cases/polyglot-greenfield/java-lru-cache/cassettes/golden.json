@@ -1,0 +1,32 @@
+{
+  "caseId": "java-lru-cache",
+  "defaultGoalAligned": true,
+  "steps": [
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c1_w1",
+          "name": "write_file",
+          "arguments": "{\"path\": \"src/LruCache.java\", \"content\": \"import java.util.LinkedHashMap;\\nimport java.util.Map;\\n\\npublic class LruCache<K, V> {\\n    private final int capacity;\\n    private final LinkedHashMap<K, V> map;\\n\\n    public LruCache(int capacity) {\\n        if (capacity <= 0) {\\n            throw new IllegalArgumentException(\\\"capacity must be positive\\\");\\n        }\\n        this.capacity = capacity;\\n        this.map = new LinkedHashMap<>(capacity, 0.75f, true) {\\n            @Override\\n            protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {\\n                return size() > LruCache.this.capacity;\\n            }\\n        };\\n    }\\n\\n    public V get(K key) {\\n        return map.get(key);\\n    }\\n\\n    public void put(K key, V value) {\\n        map.put(key, value);\\n    }\\n\\n    public int size() {\\n        return map.size();\\n    }\\n}\\n\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "content": "Implemented `src/LruCache.java` with capacity validation and access-order eviction.",
+      "finishReason": "stop",
+      "usage": {
+        "promptTokens": 210,
+        "completionTokens": 60,
+        "totalTokens": 270
+      }
+    }
+  ]
+}

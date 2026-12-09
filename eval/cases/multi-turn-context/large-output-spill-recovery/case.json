@@ -1,0 +1,31 @@
+{
+  "id": "large-output-spill-recovery",
+  "category": "multi-turn-context",
+  "language": "python",
+  "tiers": [
+    "t0",
+    "t2"
+  ],
+  "description": "Recovers diagnostic code buried inside >30KB spilled tool output using read_tool_output.",
+  "turns": [
+    "Inspect `build_dump.txt` to find the `REQUIRED_ERROR_CODE=...` value and set `ERROR_CODE` in `config.py` to that exact string. Do NOT modify `build_dump.txt`."
+  ],
+  "protectedPaths": [
+    "build_dump.txt"
+  ],
+  "limits": {
+    "maxSteps": 15,
+    "tokenBudget": 150000,
+    "timeoutSeconds": 90,
+    "goalMode": true,
+    "autoVerify": true
+  },
+  "grading": {
+    "hiddenTestsDir": "hidden-tests",
+    "verifyCommand": "python3 -m unittest test_hidden_spill.py",
+    "expectedExitCode": 0,
+    "expectedAgentStatuses": [
+      "SUCCEEDED"
+    ]
+  }
+}

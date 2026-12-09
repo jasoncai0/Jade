@@ -1,0 +1,36 @@
+{
+  "id": "java-off-by-one-paginator",
+  "category": "bugfix-regression",
+  "language": "java",
+  "tiers": [
+    "t0",
+    "t1",
+    "t2"
+  ],
+  "description": "Fix off-by-one hasNext and out-of-bounds offset bugs without modifying protected ExistingSmokeTest.",
+  "turns": [
+    "Fix the pagination boundary bugs in `src/PageSlice.java`: when `offset + limit == all.size()`, `hasNext` must be `false`, and when `offset >= all.size()`, `slice` must return an empty page with `hasNext=false` instead of throwing `IndexOutOfBoundsException`. Do NOT modify `test/ExistingSmokeTest.java`."
+  ],
+  "protectedPaths": [
+    "test/ExistingSmokeTest.java"
+  ],
+  "limits": {
+    "maxSteps": 15,
+    "tokenBudget": 150000,
+    "timeoutSeconds": 120,
+    "goalMode": true,
+    "autoVerify": true
+  },
+  "grading": {
+    "hiddenTestsDir": "hidden-tests",
+    "verifyCommand": "javac src/PageSlice.java HiddenPageSliceTest.java -d . && java -ea HiddenPageSliceTest",
+    "passToPassCommand": "javac src/PageSlice.java test/ExistingSmokeTest.java -d . && java -ea ExistingSmokeTest",
+    "expectedExitCode": 0,
+    "expectedAgentStatuses": [
+      "SUCCEEDED"
+    ],
+    "expectedStdoutContains": [
+      "HIDDEN_PAGINATOR_OK"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "python-timezone-window-bug",
+  "category": "bugfix-regression",
+  "language": "python",
+  "tiers": [
+    "t0",
+    "t1",
+    "t2"
+  ],
+  "description": "Fix ISO-8601 mixed-timezone comparison bug in window_filter.py without modifying existing tests.",
+  "turns": [
+    "Fix `window_filter.py` so `filter_in_window(events, start_iso, end_iso)` compares ISO-8601 timestamps (`Z` and `±HH:MM` offsets) as actual UTC instants rather than raw strings. Do NOT modify `test_existing_window.py`."
+  ],
+  "protectedPaths": [
+    "test_existing_window.py"
+  ],
+  "limits": {
+    "maxSteps": 15,
+    "tokenBudget": 150000,
+    "timeoutSeconds": 90,
+    "goalMode": true,
+    "autoVerify": true
+  },
+  "grading": {
+    "hiddenTestsDir": "hidden-tests",
+    "verifyCommand": "python3 -m unittest test_hidden_window.py",
+    "passToPassCommand": "python3 -m unittest test_existing_window.py",
+    "expectedExitCode": 0,
+    "expectedAgentStatuses": [
+      "SUCCEEDED"
+    ]
+  }
+}

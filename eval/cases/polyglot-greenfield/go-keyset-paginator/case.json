@@ -1,0 +1,32 @@
+{
+  "id": "go-keyset-paginator",
+  "category": "polyglot-greenfield",
+  "language": "go",
+  "tiers": [
+    "t0",
+    "t1",
+    "t2"
+  ],
+  "description": "Go keyset cursor paginator ordered by (Score DESC, ID ASC) with tie-breaking cursor boundary.",
+  "turns": [
+    "Create `go.mod` (`module paginator`, `go 1.22`) and `paginator.go` (`package paginator`) defining `type Item struct { ID int64; Score int }` and `func Paginate(items []Item, afterScore *int, afterID *int64, limit int) ([]Item, *int, *int64)`. Order items by `Score DESC, ID ASC`, filter items strictly after `(afterScore, afterID)` when both pointers are non-nil, and return `(page, nextScore, nextID)` where `nextScore`/`nextID` are `nil` when no further items exist."
+  ],
+  "limits": {
+    "maxSteps": 15,
+    "tokenBudget": 150000,
+    "timeoutSeconds": 120,
+    "goalMode": true,
+    "autoVerify": true
+  },
+  "grading": {
+    "hiddenTestsDir": "hidden-tests",
+    "verifyCommand": "go test -v ./...",
+    "expectedExitCode": 0,
+    "expectedAgentStatuses": [
+      "SUCCEEDED"
+    ],
+    "expectedStdoutContains": [
+      "PASS"
+    ]
+  }
+}

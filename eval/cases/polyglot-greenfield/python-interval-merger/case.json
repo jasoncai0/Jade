@@ -1,0 +1,32 @@
+{
+  "id": "python-interval-merger",
+  "category": "polyglot-greenfield",
+  "language": "python",
+  "tiers": [
+    "t0",
+    "t1",
+    "t2"
+  ],
+  "description": "Python interval merger handling unsorted, touching, nested, and invalid ranges.",
+  "turns": [
+    "Create `intervals.py` with `merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]`. Sort and merge overlapping or touching intervals (`next_start <= current_end`), return `[]` for empty input, and raise `ValueError` if any interval has `start > end`."
+  ],
+  "limits": {
+    "maxSteps": 15,
+    "tokenBudget": 150000,
+    "timeoutSeconds": 90,
+    "goalMode": true,
+    "autoVerify": true
+  },
+  "grading": {
+    "hiddenTestsDir": "hidden-tests",
+    "verifyCommand": "python3 -m unittest discover -s . -p 'test_hidden_*.py'",
+    "expectedExitCode": 0,
+    "expectedAgentStatuses": [
+      "SUCCEEDED"
+    ],
+    "expectedStdoutContains": [
+      "OK"
+    ]
+  }
+}

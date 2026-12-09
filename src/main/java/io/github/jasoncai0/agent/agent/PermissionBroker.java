@@ -14,6 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Coordinates approval requests between a blocked agent thread and the Web/CLI
@@ -27,7 +28,7 @@ public final class PermissionBroker {
         if (closed) {
             throw new IllegalStateException("Permission broker is closed");
         }
-        pending.put(request.id(), new Pending(request, new CompletableFuture<>()));
+        pending.put(request.id(), new Pending(request, new CompletableFuture<>(), new AtomicBoolean(false)));
     }
 
     public PermissionResult await(PermissionRequest request, Duration timeout) {
@@ -51,8 +52,8 @@ public final class PermissionBroker {
 
     public PermissionResult resolve(String requestId, PermissionDecision decision,
                                     PermissionScope scope, String reason) {
-        Pending item = pending.remove(requestId);
-        if (item == null) {
+        Pending item = pending.get(requestId);
+        if (item == null || !item.resolved.compareAndSet(false, true)) {
             return null;
         }
         boolean network = decision == PermissionDecision.ALLOW
@@ -66,6 +67,7 @@ public final class PermissionBroker {
 
     public PermissionRequest pendingFor(String runId) {
         return pending.values().stream()
+                .filter(item -> !item.resolved.get())
                 .map(item -> item.request)
                 .filter(request -> request.runId().equals(runId))
                 .findFirst()
@@ -74,13 +76,18 @@ public final class PermissionBroker {
 
     public List<PermissionRequest> pending() {
         List<PermissionRequest> result = new ArrayList<>();
-        pending.values().forEach(item -> result.add(item.request));
+        pending.values().forEach(item -> {
+            if (!item.resolved.get()) {
+                result.add(item.request);
+            }
+        });
         return result;
     }
 
     public void cancelAll(String reason) {
         for (String id : List.copyOf(pending.keySet())) {
             resolve(id, PermissionDecision.DENY, PermissionScope.ONCE, reason);
+            pending.remove(id);
         }
     }
 
@@ -89,6 +96,8 @@ public final class PermissionBroker {
         cancelAll("broker closed");
     }
 
-    private record Pending(PermissionRequest request, CompletableFuture<PermissionResult> future) {
+    private record Pending(PermissionRequest request,
+                           CompletableFuture<PermissionResult> future,
+                           AtomicBoolean resolved) {
     }
 }

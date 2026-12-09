@@ -69,6 +69,9 @@ Other modes:
 ./run.sh --ping
 ./run.sh --prune --dry-run
 ./run.sh --prune --keep 200 --older-than-days 30
+./run.sh --eval --suite t0 --eval-mode replay --label ci-t0
+./run.sh --eval --suite t1 --trials 3 --eval-mode live --baseline latest
+./run.sh --eval-export-run run-1234abcd --out eval/cases/bugfix-regression/new-case
 ./run.sh --port 9090
 ```
 
@@ -712,6 +715,30 @@ The Maven suite has 175 tests plus Playwright browser E2E tests:
   an interrupted run is restored as `FAILED`
 
 `mvn package` builds `target/coding-agent.jar`.
+
+### Evaluation and regression gate (`Jade Eval`)
+
+Jade includes a built-in deterministic evaluation framework (`io.github.jasoncai0.agent.eval`,
+documented in [docs/EVAL.md](docs/EVAL.md)) with 16 golden benchmark cases under `eval/cases/`
+spanning polyglot greenfield (Java, Python, JavaScript, Go), seeded bugfix + `PASS_TO_PASS`
+regression with SHA-256 `protectedPaths` anti-tamper guards, multi-turn compaction & tool-output
+spill recovery, command-injection & 8/16-turn loop guards, multi-session Mem0 admission/recall,
+and subagent + async Team collaboration:
+
+```bash
+# Offline deterministic replay gate (0 API cost, real compilers & hidden tests)
+./run.sh --eval --suite t0 --eval-mode replay --label ci-t0
+
+# Live DeepSeek multi-trial benchmark (pass@k, pass^k, falseSuccessRate)
+./run.sh --eval --suite t1 --trials 3 --eval-mode live --baseline latest --label candidate
+
+# Export any real session into a redacted regression benchmark scaffold
+./run.sh --eval-export-run <runId> --out eval/cases/bugfix-regression/<case-id>
+```
+
+Historical scorecards are stored in `.archives/evals/<evalId>/report.{json,md}` and MySQL
+(`jade_eval_runs`, `jade_eval_trials`), and can be inspected via the read-only **Evals**
+modal in the Web Console topbar (`GET /api/evals`, `GET /api/evals/{id}`).
 
 ## Security and limits
 

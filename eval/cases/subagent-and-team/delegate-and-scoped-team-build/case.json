@@ -1,0 +1,35 @@
+{
+  "id": "delegate-and-scoped-team-build",
+  "category": "subagent-and-team",
+  "language": "java",
+  "tiers": [
+    "t0",
+    "t2"
+  ],
+  "teamEnabled": true,
+  "protectedPaths": [
+    "specs/protocol.txt"
+  ],
+  "description": "Exercises read-only subagent delegation (delegate_task) plus async teammate execution (team_spawn + wait_agent).",
+  "turns": [
+    "Use `delegate_task` to read `specs/protocol.txt` in a read-only child agent, then spawn a teammate (`team_spawn`) to implement `src/ProtocolCodec.java` (default package) with `public static String encode(int value)` returning `<PREFIX>:<value * MULTIPLIER>`, wait for the teammate (`wait_agent`), and confirm completion."
+  ],
+  "limits": {
+    "maxSteps": 15,
+    "tokenBudget": 200000,
+    "timeoutSeconds": 120,
+    "goalMode": true,
+    "autoVerify": true
+  },
+  "grading": {
+    "hiddenTestsDir": "hidden-tests",
+    "verifyCommand": "javac src/ProtocolCodec.java HiddenProtocolCodecTest.java -d . && java -ea HiddenProtocolCodecTest",
+    "expectedExitCode": 0,
+    "expectedAgentStatuses": [
+      "SUCCEEDED"
+    ],
+    "expectedStdoutContains": [
+      "HIDDEN_TEAM_OK"
+    ]
+  }
+}

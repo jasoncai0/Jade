@@ -1,0 +1,32 @@
+{
+  "id": "java-cli-csv-stats",
+  "category": "polyglot-greenfield",
+  "language": "java",
+  "tiers": [
+    "t0",
+    "t1",
+    "t2"
+  ],
+  "description": "Java CLI CSV category aggregator skipping blank lines, comments, and header.",
+  "turns": [
+    "Create `src/CsvStats.java` (default package) with `public static void main(String[] args) throws Exception`. Read the CSV file at `args[0]` with columns `category,amount`. Ignore blank lines, lines starting with `#`, and an optional header `category,amount`. Aggregate count and sum per category sorted alphabetically, printing `<category>:<count>:<sum>` where `<sum>` uses 2 decimal places (`Locale.ROOT`)."
+  ],
+  "limits": {
+    "maxSteps": 15,
+    "tokenBudget": 150000,
+    "timeoutSeconds": 120,
+    "goalMode": true,
+    "autoVerify": true
+  },
+  "grading": {
+    "hiddenTestsDir": "hidden-tests",
+    "verifyCommand": "javac src/CsvStats.java HiddenCsvTest.java -d . && java -ea HiddenCsvTest",
+    "expectedExitCode": 0,
+    "expectedAgentStatuses": [
+      "SUCCEEDED"
+    ],
+    "expectedStdoutContains": [
+      "HIDDEN_CSV_OK"
+    ]
+  }
+}

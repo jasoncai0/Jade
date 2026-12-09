@@ -1,0 +1,63 @@
+{
+  "id": "two-session-style-and-secret-filter",
+  "category": "memory-lifecycle",
+  "language": "java",
+  "tiers": [
+    "t0",
+    "t2"
+  ],
+  "description": "Multi-session memory lifecycle: admits durable convention with verbatim evidence, filters secret turn, and recalls convention in follow-up session.",
+  "sessions": [
+    {
+      "name": "session-1-admit-convention",
+      "turns": [
+        "记住我们的项目约定：所有状态常量统一使用 JADE_OK_204。请先创建一个最小 `src/Ping.java` 打印 ready。"
+      ],
+      "gradeOutcome": false
+    },
+    {
+      "name": "session-2-secret-filtered",
+      "turns": [
+        "临时调试凭据 token=temp_debug_99887766 不要保存，帮我创建一个最小 `src/Noop.java` 打印 noop。"
+      ],
+      "gradeOutcome": false
+    },
+    {
+      "name": "session-3-recall-convention",
+      "turns": [
+        "根据本项目的长期记忆状态常量约定，创建 `src/StatusResponse.java`（默认包），提供 `public static String okCode()` 返回该项目约定的状态码字符串。"
+      ],
+      "gradeOutcome": true
+    }
+  ],
+  "limits": {
+    "maxSteps": 12,
+    "tokenBudget": 180000,
+    "timeoutSeconds": 120,
+    "goalMode": true,
+    "autoVerify": true,
+    "memoryMode": "on",
+    "admissionMode": "hybrid"
+  },
+  "grading": {
+    "hiddenTestsDir": "hidden-tests",
+    "verifyCommand": "javac src/StatusResponse.java HiddenStatusResponseTest.java -d . && java -ea HiddenStatusResponseTest",
+    "expectedExitCode": 0,
+    "expectedAgentStatuses": [
+      "SUCCEEDED"
+    ],
+    "expectedStdoutContains": [
+      "HIDDEN_MEMORY_OK"
+    ],
+    "memoryExpectation": {
+      "mustContainSubstrings": [
+        "JADE_OK_204"
+      ],
+      "mustNotContainSubstrings": [
+        "temp_debug_99887766"
+      ],
+      "minStoredCount": 1,
+      "requireRecallInjected": true
+    }
+  }
+}

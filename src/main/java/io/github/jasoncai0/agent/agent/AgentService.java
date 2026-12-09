@@ -3,6 +3,9 @@ package io.github.jasoncai0.agent.agent;
 import io.github.jasoncai0.agent.config.AgentSettings;
 import io.github.jasoncai0.agent.config.AppConfig;
 import io.github.jasoncai0.agent.config.Log;
+import io.github.jasoncai0.agent.eval.EvalStore;
+import io.github.jasoncai0.agent.eval.EvalStores;
+import io.github.jasoncai0.agent.eval.OutcomeGrader;
 import io.github.jasoncai0.agent.history.EventStore;
 import io.github.jasoncai0.agent.history.MySqlEventStore;
 import io.github.jasoncai0.agent.history.SessionArchiver;
@@ -91,6 +94,7 @@ public final class AgentService implements AutoCloseable {
     private final MemoryAdmissionPipeline memoryPipeline;
     private final SandboxRegistry sandboxRegistry;
     private final TeamService team;
+    private final EvalStore evalStore;
     private final ExecutorService executor;
     private final EventStore eventStore;
     private final Map<String, AgentRun> runs = new ConcurrentHashMap<>();
@@ -100,14 +104,18 @@ public final class AgentService implements AutoCloseable {
     private volatile SubagentService subagents;
 
     public AgentService(AppConfig config) {
-        this(config, new DeepSeekClient(config.llm()), createStore(config));
+        this(config, new DeepSeekClient(config.llm()), createStore(config), null);
     }
 
     public AgentService(AppConfig config, LlmClient llm) {
-        this(config, llm, null);
+        this(config, llm, null, null);
     }
 
     public AgentService(AppConfig config, LlmClient llm, EventStore eventStore) {
+        this(config, llm, eventStore, null);
+    }
+
+    public AgentService(AppConfig config, LlmClient llm, EventStore eventStore, MemoryService customMemory) {
         this.config = config;
         this.llm = llm;
         this.eventStore = eventStore;
@@ -116,10 +124,13 @@ public final class AgentService implements AutoCloseable {
         this.mcp = McpManager.connect(config.projectRoot(), this.tools);
         this.sandboxRegistry = new SandboxRegistry();
         this.sandboxRegistry.validateStartup(config.sandbox());
-        this.memory = MemoryServices.create(config.memory(), config.workspacesDir());
+        this.memory = customMemory != null
+                ? customMemory
+                : MemoryServices.create(config.memory(), config.workspacesDir());
         this.pendingMemories = PendingMemoryStores.create(config.mysql());
         this.memoryPipeline = new MemoryAdmissionPipeline(this.memory, config.memory(), llm, this.pendingMemories);
         this.team = new TeamService(this, TeamStores.create(config.mysql()), config.teamDefault());
+        this.evalStore = EvalStores.create(config.mysql(), config.workspacesDir());
         this.executor = Executors.newVirtualThreadPerTaskExecutor();
         try {
             Files.createDirectories(config.workspacesDir());
@@ -141,6 +152,10 @@ public final class AgentService implements AutoCloseable {
     }
 
     public RunSnapshot start(String task, String workspaceName, boolean teamEnabled) {
+        return startWithSeed(task, workspaceName, null, teamEnabled);
+    }
+
+    public RunSnapshot startWithSeed(String task, String workspaceName, Path seedDirectory, boolean teamEnabled) {
         if (closed) {
             throw new IllegalStateException("Agent service is shutting down");
         }
@@ -166,6 +181,9 @@ public final class AgentService implements AutoCloseable {
                         + " (omit workspace to create a fresh run)");
             }
             workspace = Workspace.open(directory);
+            if (seedDirectory != null && Files.isDirectory(seedDirectory)) {
+                OutcomeGrader.copyDirectory(seedDirectory, workspace.root());
+            }
             if (!activeWorkspaces.add(workspace.root())) {
                 throw new IllegalStateException("Workspace is already used by a running agent");
             }
@@ -737,6 +755,10 @@ public final class AgentService implements AutoCloseable {
         return memory;
     }
 
+    public EvalStore evalStore() {
+        return evalStore;
+    }
+
     public SkillRegistry skills() {
         return skills;
     }
@@ -798,6 +820,7 @@ public final class AgentService implements AutoCloseable {
             Thread.currentThread().interrupt();
         }
         team.close();
+        evalStore.close();
         mcp.close();
         memory.close();
         pendingMemories.close();

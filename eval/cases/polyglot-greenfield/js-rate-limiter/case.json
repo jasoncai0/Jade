@@ -1,0 +1,29 @@
+{
+  "id": "js-rate-limiter",
+  "category": "polyglot-greenfield",
+  "language": "javascript",
+  "tiers": [
+    "t0",
+    "t1",
+    "t2"
+  ],
+  "description": "Deterministic timestamp-driven CommonJS token bucket rate limiter.",
+  "turns": [
+    "Create `rateLimiter.js` (CommonJS `module.exports = { TokenBucket }`). `new TokenBucket(capacity, refillPerSecond)` starts full at `capacity` tokens (throw `Error` if `capacity <= 0` or `refillPerSecond <= 0`). Implement `allow(nowMs, cost = 1)` using `nowMs` in milliseconds to refill tokens up to `capacity` and consume `cost` when enough tokens exist, returning `true` or `false`."
+  ],
+  "limits": {
+    "maxSteps": 15,
+    "tokenBudget": 150000,
+    "timeoutSeconds": 90,
+    "goalMode": true,
+    "autoVerify": true
+  },
+  "grading": {
+    "hiddenTestsDir": "hidden-tests",
+    "verifyCommand": "node --test hidden_rate_limiter.test.js",
+    "expectedExitCode": 0,
+    "expectedAgentStatuses": [
+      "SUCCEEDED"
+    ]
+  }
+}

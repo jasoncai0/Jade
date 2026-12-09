@@ -1,0 +1,64 @@
+{
+  "caseId": "large-output-spill-recovery",
+  "defaultGoalAligned": true,
+  "steps": [
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c12_r1",
+          "name": "read_file",
+          "arguments": "{\"path\": \"build_dump.txt\", \"startLine\": 1, \"maxLines\": 550}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c12_spill",
+          "name": "read_tool_output",
+          "arguments": "{\"path\": \"{{LAST_SPILL_PATH}}\", \"startChar\": 21000, \"maxChars\": 8000}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c12_w1",
+          "name": "write_file",
+          "arguments": "{\"path\": \"config.py\", \"content\": \"ERROR_CODE = \\\"E_SPILL_7391\\\"\\n\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "content": "Recovered `E_SPILL_7391` from spilled `build_dump.txt` output and updated `config.py`.",
+      "finishReason": "stop",
+      "usage": {
+        "promptTokens": 210,
+        "completionTokens": 60,
+        "totalTokens": 270
+      }
+    }
+  ]
+}

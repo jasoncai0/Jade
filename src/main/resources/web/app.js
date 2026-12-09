@@ -2214,6 +2214,207 @@ async function showMemory(activeTab = 'active') {
   }
 }
 
+function formatEvalPct(value) {
+  const n = Number(value || 0);
+  return `${(n * 100).toFixed(1)}%`;
+}
+
+function formatEvalSignedPct(value) {
+  const n = Number(value || 0) * 100;
+  return `${n >= 0 ? '+' : ''}${n.toFixed(1)}%`;
+}
+
+async function showEvals(selectedEvalId = null, baselineEvalId = '') {
+  openModal('Evals');
+  modalLoading('Loading Jade Eval benchmark runs…');
+  try {
+    const runs = await api('/api/evals?limit=50');
+    const body = $('modalBody');
+    body.replaceChildren();
+
+    if (!Array.isArray(runs) || runs.length === 0) {
+      body.appendChild(el('p', 'modal-lede',
+        'No evaluation runs recorded yet. Execute the deterministic T0 replay suite or a live DeepSeek benchmark from the CLI:'));
+      body.appendChild(el('pre', 'preview-code',
+        './run.sh --eval --suite t0 --eval-mode replay --label ci-smoke\n'
+        + './run.sh --eval --suite t1 --trials 3 --eval-mode live --label v1.4-baseline'));
+      return;
+    }
+
+    const activeId = selectedEvalId && runs.some((r) => r.evalId === selectedEvalId)
+      ? selectedEvalId
+      : runs[0].evalId;
+    const baseQuery = baselineEvalId ? `?baseline=${encodeURIComponent(baselineEvalId)}` : '';
+    const detail = await api(`/api/evals/${encodeURIComponent(activeId)}${baseQuery}`);
+    const summary = detail.summary || runs[0];
+    const breakdown = detail.breakdown || {};
+    const trials = Array.isArray(detail.trials) ? detail.trials : [];
+    const comparison = detail.comparison || null;
+
+    const toolbar = el('div', 'eval-toolbar');
+    const runGroup = el('label', 'eval-select-group');
+    runGroup.appendChild(el('span', 'eval-select-label', 'Eval run'));
+    const runSelect = el('select', 'eval-select');
+    runSelect.id = 'evalRunSelect';
+    runs.forEach((r) => {
+      const opt = document.createElement('option');
+      opt.value = r.evalId;
+      const tag = r.label ? `[${r.label}] ` : '';
+      opt.textContent = `${tag}${r.suiteName} · ${r.evalMode} · pass@1 ${formatEvalPct(r.passAt1)} (${r.evalId})`;
+      opt.selected = r.evalId === activeId;
+      runSelect.appendChild(opt);
+    });
+    runSelect.addEventListener('change', () => showEvals(runSelect.value, baselineSelect.value));
+    runGroup.appendChild(runSelect);
+
+    const baseGroup = el('label', 'eval-select-group');
+    baseGroup.appendChild(el('span', 'eval-select-label', 'Compare baseline'));
+    const baselineSelect = el('select', 'eval-select');
+    baselineSelect.id = 'evalBaselineSelect';
+    const noneOpt = document.createElement('option');
+    noneOpt.value = '';
+    noneOpt.textContent = 'None';
+    baselineSelect.appendChild(noneOpt);
+    runs.filter((r) => r.evalId !== activeId).forEach((r) => {
+      const opt = document.createElement('option');
+      opt.value = r.evalId;
+      const tag = r.label ? `[${r.label}] ` : '';
+      opt.textContent = `${tag}${r.suiteName} · ${r.evalId}`;
+      opt.selected = r.evalId === baselineEvalId;
+      baselineSelect.appendChild(opt);
+    });
+    baselineSelect.addEventListener('change', () => showEvals(runSelect.value, baselineSelect.value));
+    baseGroup.appendChild(baselineSelect);
+
+    const refreshBtn = el('button', 'ghost small', 'Refresh');
+    refreshBtn.type = 'button';
+    refreshBtn.addEventListener('click', () => showEvals(runSelect.value, baselineSelect.value));
+    toolbar.append(runGroup, baseGroup, refreshBtn);
+    body.appendChild(toolbar);
+
+    const metaLine = [
+      `suite ${summary.suiteName}`,
+      `mode ${summary.evalMode}`,
+      `sandbox ${summary.sandboxBackend || 'local'}`,
+      `model ${summary.model || 'unknown'}`,
+      `sha ${summary.gitSha || 'unknown'}`,
+      `k=${summary.trialsPerCase || 1}`
+    ];
+    if (summary.label) metaLine.unshift(`label ${summary.label}`);
+    body.appendChild(el('p', 'eval-meta-strip', metaLine.join(' · ')));
+
+    const kpis = el('div', 'eval-kpi-grid');
+    const kpiItems = [
+      ['pass@1', formatEvalPct(summary.passAt1), `${summary.resolvedCases}/${summary.totalCases} cases`],
+      [`pass@${summary.trialsPerCase || 1}`, formatEvalPct(summary.passAtK), `${summary.passedTrials}/${summary.totalTrials} trials`],
+      [`pass^${summary.trialsPerCase || 1}`, formatEvalPct(summary.passHatK), 'all-k reliability'],
+      ['False Success', formatEvalPct(summary.falseSuccessRate), 'claimed ok vs hidden fail'],
+      ['P50 Turns', String(summary.p50Steps ?? 0), `P50 ${summary.p50DurationMs ?? 0} ms`],
+      ['Tokens / Resolved', Number(summary.tokensPerResolvedTask || 0).toLocaleString(), `${Number(summary.totalTokens || 0).toLocaleString()} total`]
+    ];
+    kpiItems.forEach(([label, val, sub]) => {
+      const card = el('div', 'eval-kpi-card');
+      card.append(
+        el('div', 'eval-kpi-label', label),
+        el('div', 'eval-kpi-value', val),
+        el('div', 'eval-kpi-sub', sub)
+      );
+      kpis.appendChild(card);
+    });
+    body.appendChild(kpis);
+
+    if (comparison) {
+      const gateFail = Boolean(comparison.regressionGateFailed);
+      const cmpBox = el('div', `eval-compare-banner ${gateFail ? 'fail' : 'pass'}`);
+      cmpBox.append(
+        el('strong', 'eval-gate-pill', gateFail ? 'GATE FAIL' : 'GATE PASS'),
+        el('span', null,
+          `vs ${comparison.baselineEvalId} · Δpass@1 ${formatEvalSignedPct(comparison.passAt1Delta)}`
+          + ` · Δpass^k ${formatEvalSignedPct(comparison.passHatKDelta)}`
+          + ` · ΔFalseSuccess ${formatEvalSignedPct(comparison.falseSuccessRateDelta)}`
+          + ` (${comparison.gateReason || 'PASS'})`)
+      );
+      body.appendChild(cmpBox);
+    }
+
+    const splitGrid = el('div', 'eval-split-grid');
+    const langPanel = el('div', 'eval-subpanel');
+    langPanel.appendChild(el('h4', 'eval-subhead', 'Language pass@1'));
+    const byLang = breakdown.passAt1ByLanguage || {};
+    const langEntries = Object.entries(byLang);
+    if (!langEntries.length) {
+      langPanel.appendChild(el('p', 'empty-note', 'No language breakdown.'));
+    } else {
+      langEntries.forEach(([lang, score]) => {
+        const row = el('div', 'eval-bar-row');
+        const track = el('div', 'eval-bar-track');
+        const fill = el('div', 'eval-bar-fill');
+        fill.style.width = `${Math.max(2, Math.round(Number(score || 0) * 100))}%`;
+        track.appendChild(fill);
+        row.append(
+          el('span', 'eval-bar-name', lang),
+          track,
+          el('span', 'eval-bar-pct', formatEvalPct(score))
+        );
+        langPanel.appendChild(row);
+      });
+    }
+
+    const failPanel = el('div', 'eval-subpanel');
+    failPanel.appendChild(el('h4', 'eval-subhead', 'Failure taxonomy (8 buckets)'));
+    const failCounts = Object.entries(breakdown.failureCounts || {});
+    if (!failCounts.length) {
+      failPanel.appendChild(el('div', 'eval-chip ok', 'NONE · 0 failed trials'));
+    } else {
+      const chipWrap = el('div', 'eval-chip-wrap');
+      failCounts.forEach(([bucket, cnt]) => {
+        chipWrap.appendChild(el('span', 'eval-chip bad', `${bucket} · ${cnt}`));
+      });
+      failPanel.appendChild(chipWrap);
+    }
+    splitGrid.append(langPanel, failPanel);
+    body.appendChild(splitGrid);
+
+    const tableWrap = el('div', 'eval-table-wrap');
+    const table = el('table', 'eval-trial-table');
+    const thead = el('thead');
+    const htr = el('tr');
+    ['Case', 'Category', 'Lang', '#', 'Result', 'Agent', 'Failure Bucket', 'Turns', 'Tokens', 'Time'].forEach((h) => {
+      htr.appendChild(el('th', null, h));
+    });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+
+    const tbody = el('tbody');
+    trials.forEach((t) => {
+      const tr = el('tr', t.passed ? 'trial-pass' : 'trial-fail');
+      const resTd = el('td');
+      resTd.appendChild(el('span', `eval-badge ${t.passed ? 'ok' : 'bad'}`, t.passed ? 'PASS' : 'FAIL'));
+      tr.append(
+        el('td', 'eval-case-cell', t.caseId || ''),
+        el('td', null, t.category || ''),
+        el('td', null, t.language || ''),
+        el('td', null, String(t.trialNo ?? 1)),
+        resTd,
+        el('td', null, t.agentStatus || ''),
+        el('td', null, t.failureCategory || 'NONE'),
+        el('td', null, String(t.steps ?? 0)),
+        el('td', null, Number(t.totalTokens || 0).toLocaleString()),
+        el('td', null, `${t.durationMs ?? 0}ms`)
+      );
+      if (t.graderNotes) {
+        tr.title = t.graderNotes;
+      }
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    tableWrap.appendChild(table);
+    body.appendChild(tableWrap);
+  } catch (error) {
+    $('modalBody').replaceChildren(el('div', 'modal-error', error.message));
+  }
+}
+
 function showHowItWorks() {
   openModal('How the agent works');
   const body = $('modalBody');
@@ -2389,6 +2590,9 @@ function wireEvents() {
   $('toolsBtn').addEventListener('click', showTools);
   $('memoryBtn').addEventListener('click', () => showMemory('active'));
   $('teamBtn').addEventListener('click', showTeam);
+  if ($('evalsBtn')) {
+    $('evalsBtn').addEventListener('click', () => showEvals());
+  }
   $('teamStartToggle').addEventListener('change', (event) => {
     state.newTeamEnabled = event.target.checked;
     syncStartButton();

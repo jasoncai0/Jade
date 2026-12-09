@@ -1,0 +1,48 @@
+{
+  "caseId": "python-timezone-window-bug",
+  "defaultGoalAligned": true,
+  "steps": [
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c10_r1",
+          "name": "read_file",
+          "arguments": "{\"path\": \"window_filter.py\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "toolCalls": [
+        {
+          "id": "c10_w1",
+          "name": "write_file",
+          "arguments": "{\"path\": \"window_filter.py\", \"content\": \"from datetime import datetime, timezone\\n\\n\\ndef _parse_utc(ts: str) -> datetime:\\n    norm = ts.strip()\\n    if norm.endswith(\\\"Z\\\"):\\n        norm = norm[:-1] + \\\"+00:00\\\"\\n    dt = datetime.fromisoformat(norm)\\n    if dt.tzinfo is None:\\n        dt = dt.replace(tzinfo=timezone.utc)\\n    return dt.astimezone(timezone.utc)\\n\\n\\ndef filter_in_window(events: list[dict], start_iso: str, end_iso: str) -> list[str]:\\n    start_dt = _parse_utc(start_iso)\\n    end_dt = _parse_utc(end_iso)\\n    matched = []\\n    for e in events:\\n        ts_dt = _parse_utc(e[\\\"ts\\\"])\\n        if start_dt <= ts_dt <= end_dt:\\n            matched.append(e[\\\"id\\\"])\\n    return matched\\n\"}"
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "promptTokens": 180,
+        "completionTokens": 90,
+        "totalTokens": 270
+      }
+    },
+    {
+      "channel": "agent",
+      "content": "Updated `window_filter.py` to normalize ISO-8601 timestamps to UTC instants.",
+      "finishReason": "stop",
+      "usage": {
+        "promptTokens": 210,
+        "completionTokens": 60,
+        "totalTokens": 270
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "js-markdown-toc",
+  "category": "polyglot-greenfield",
+  "language": "javascript",
+  "tiers": [
+    "t0",
+    "t1",
+    "t2"
+  ],
+  "description": "Two-file Node.js Markdown TOC extractor skipping fenced code blocks and deduplicating slugs.",
+  "turns": [
+    "Create two CommonJS modules: `slug.js` exporting `{ slugify }` (lowercase, strip non-alphanumeric except spaces/hyphens, collapse spaces/hyphens to single `-`) and `toc.js` exporting `{ extractToc }` that parses `#`, `##`, and `###` headings into `[{ level, text, slug }]`, ignoring headings inside ``` or ~~~ fenced code blocks and appending `-1`, `-2` to duplicate slugs."
+  ],
+  "limits": {
+    "maxSteps": 15,
+    "tokenBudget": 150000,
+    "timeoutSeconds": 90,
+    "goalMode": true,
+    "autoVerify": true
+  },
+  "grading": {
+    "hiddenTestsDir": "hidden-tests",
+    "verifyCommand": "node --test hidden_toc.test.js",
+    "expectedExitCode": 0,
+    "expectedAgentStatuses": [
+      "SUCCEEDED"
+    ]
+  }
+}

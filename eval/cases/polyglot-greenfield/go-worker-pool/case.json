@@ -1,0 +1,32 @@
+{
+  "id": "go-worker-pool",
+  "category": "polyglot-greenfield",
+  "language": "go",
+  "tiers": [
+    "t0",
+    "t1",
+    "t2"
+  ],
+  "description": "Bounded Go worker pool preserving output slice index ordering and error propagation.",
+  "turns": [
+    "Create `go.mod` (`module workerpool`, `go 1.22`) and `pool.go` (`package workerpool`) implementing `func ProcessAll(workers int, inputs []int, fn func(int) (int, error)) ([]int, error)`. Limit concurrent goroutines executing `fn` to `workers` (use 1 if `workers <= 0`), preserve input ordering in the returned slice, and return a non-nil error if any invocation of `fn` returns an error."
+  ],
+  "limits": {
+    "maxSteps": 15,
+    "tokenBudget": 150000,
+    "timeoutSeconds": 120,
+    "goalMode": true,
+    "autoVerify": true
+  },
+  "grading": {
+    "hiddenTestsDir": "hidden-tests",
+    "verifyCommand": "go test -v ./...",
+    "expectedExitCode": 0,
+    "expectedAgentStatuses": [
+      "SUCCEEDED"
+    ],
+    "expectedStdoutContains": [
+      "PASS"
+    ]
+  }
+}

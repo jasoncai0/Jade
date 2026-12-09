@@ -2478,3 +2478,179 @@ body {
 }
 .composer-team input { accent-color: var(--accent); width: 13px; height: 13px; }
 .composer-team.hidden { display: none; }
+
+/* Jade Eval read-only report modal */
+.eval-toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.eval-select-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 210px;
+}
+.eval-select-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.eval-select {
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.eval-meta-strip {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.eval-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.eval-kpi-card {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.eval-kpi-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.eval-kpi-value {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+.eval-kpi-sub {
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--faint);
+}
+.eval-compare-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.eval-compare-banner.pass { border-color: rgba(154, 214, 163, 0.35); background: rgba(154, 214, 163, 0.07); }
+.eval-compare-banner.fail { border-color: rgba(255, 139, 123, 0.4); background: rgba(255, 139, 123, 0.08); }
+.eval-gate-pill {
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.eval-split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.eval-subpanel {
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.eval-subhead {
+  margin: 0 0 9px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.eval-bar-row {
+  display: grid;
+  grid-template-columns: 78px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.eval-bar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+.eval-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sage, #9ad6a3);
+}
+.eval-bar-pct { text-align: right; color: var(--muted); }
+.eval-chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+.eval-chip {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+.eval-chip.ok { color: var(--sage, #9ad6a3); border-color: rgba(154, 214, 163, 0.35); }
+.eval-chip.bad { color: #ff9d8a; border-color: rgba(255, 157, 138, 0.35); }
+.eval-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.eval-trial-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.eval-trial-table th,
+.eval-trial-table td {
+  padding: 7px 9px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.eval-trial-table th {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.02);
+}
+.eval-case-cell { color: var(--text); font-weight: 600; }
+.eval-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.eval-badge.ok { color: var(--sage, #9ad6a3); background: rgba(154, 214, 163, 0.12); }
+.eval-badge.bad { color: #ff9d8a; background: rgba(255, 157, 138, 0.14); }
